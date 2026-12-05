@@ -1,0 +1,56 @@
+:root {
+  --bg: #f5f5f3;
+  --panel: #ffffff;
+  --line: #e4e4e0;
+  --line-soft: #f0f0ec;
+  --ink: #111111;
+  --muted: #55554f;
+  --faint: #8a8a83;
+  --accent: #ff5a1f;
+  --ok: #1f7a4c;
+  --bad: #b42318;
+  --warn: #9a5b00;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); }
+
+.btn {
+  height: 34px; padding: 0 12px; border: 1px solid #dcdcd6; border-radius: 6px;
+  background: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { border-color: #c4c4bc; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 500; }
+.btn.primary:hover { background: #2a2a28; }
+.btn.danger { color: var(--bad); border-color: #e9c7c3; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 500; }
+.input, .select, .textarea {
+  height: 38px; border: 1px solid #dcdcd6; border-radius: 7px; padding: 0 11px; background: #fff; width: 100%;
+}
+.textarea { height: auto; padding: 10px 11px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+.card-head { padding: 10px 14px; border-bottom: 1px solid #ececE8; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.code {
+  margin: 0; padding: 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+  overflow: auto; white-space: pre; max-height: 520px;
+}
+.empty { color: var(--muted); padding: 24px; text-align: center; line-height: 1.6; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.topbar {
+  height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #fff;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.brand { font-weight: 600; font-size: 16px; }
+.crumb-sep { color: #c8c8c2; }

@@ -1,0 +1,5 @@
+bin
+*.db*
+dashboard/node_modules
+dashboard/.nuxt
+dashboard/.output
