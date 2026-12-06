@@ -68,6 +68,8 @@ Sub-paths are kept: a webhook sent to `/h/t3uc8bk2/orders` is forwarded to `/web
 | `-public-url` | `HOOKYARD_PUBLIC_URL` | from the request | Base URL shown for endpoints |
 | `-trust-proxy` | `HOOKYARD_TRUST_PROXY` | `false` | Read client IPs from `X-Forwarded-For` |
 
+`hookyard listen` also reads `HOOKYARD_SERVER` (default `http://localhost:8080`) and `HOOKYARD_TOKEN`. Every variable is listed in `.env.example`; with Docker, pass it with `--env-file .env`.
+
 Each endpoint can also set the status, body, content type and delay it answers with, which is handy for testing how a provider handles slow or failing receivers.
 
 ## How forwarding works
@@ -110,6 +112,14 @@ make run            # build everything and start on :8080 with token "dev"
 cd dashboard && npm run dev   # dashboard with hot reload, proxied to :8080
 ```
 
-## License
+## Roadmap
+
+- Postgres storage for larger teams
+- Shared endpoints with per-user tokens
+- More signature presets (Twilio, Slack, Square)
+- Request search across all endpoints
+- Schema checks that flag payloads that change shape
+
+## Licence
 
 MIT
