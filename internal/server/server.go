@@ -32,8 +32,11 @@ type Server struct {
 	PublicURL  string // base URL shown for endpoints, e.g. https://hooks.example.dev
 	Dashboard  fs.FS  // built dashboard, may be nil
 	TrustProxy bool   // read client IP from X-Forwarded-For
-	Log        *slog.Logger
-	Now        func() time.Time
+	// Demo turns off forwarding and replay to other servers, so a public
+	// demo cannot be used to send requests elsewhere.
+	Demo bool
+	Log  *slog.Logger
+	Now  func() time.Time
 
 	broker *broker
 	client *http.Client
@@ -74,6 +77,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("/api/", s.auth(api))
 
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	mux.HandleFunc("GET /api/public/info", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"demo": s.Demo})
+	})
 
 	if s.Dashboard != nil {
 		mux.Handle("/", spa(s.Dashboard))
@@ -194,6 +200,7 @@ func (s *Server) info(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"publicUrl": s.publicURL(r),
 		"presets":   signature.Presets,
+		"demo":      s.Demo,
 	})
 }
 
@@ -342,7 +349,13 @@ func (s *Server) curl(w http.ResponseWriter, r *http.Request) {
 	io.WriteString(w, Curl(req, target))
 }
 
+const demoNoForwarding = "Sending requests to other servers is turned off in the public demo. Run hookyard listen to forward to your own machine."
+
 func (s *Server) replay(w http.ResponseWriter, r *http.Request) {
+	if s.Demo {
+		writeError(w, http.StatusForbidden, demoNoForwarding)
+		return
+	}
 	req, ok := s.request(w, r)
 	if !ok {
 		return
@@ -385,6 +398,10 @@ func (s *Server) listDestinations(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) addDestination(w http.ResponseWriter, r *http.Request) {
+	if s.Demo {
+		writeError(w, http.StatusForbidden, demoNoForwarding)
+		return
+	}
 	ep, ok := s.endpoint(w, r)
 	if !ok {
 		return

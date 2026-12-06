@@ -67,10 +67,23 @@ Sub-paths are kept: a webhook sent to `/h/t3uc8bk2/orders` is forwarded to `/web
 | `-token` | `HOOKYARD_TOKEN` | none | Token for the dashboard, API and CLI. Set it. |
 | `-public-url` | `HOOKYARD_PUBLIC_URL` | from the request | Base URL shown for endpoints |
 | `-trust-proxy` | `HOOKYARD_TRUST_PROXY` | `false` | Read client IPs from `X-Forwarded-For` |
+| `-demo` | `HOOKYARD_DEMO` | `false` | Public demo mode, see below |
+| | `PORT` | | Used when `-addr` and `HOOKYARD_ADDR` are not set, as on Railway |
 
 `hookyard listen` also reads `HOOKYARD_SERVER` (default `http://localhost:8080`) and `HOOKYARD_TOKEN`. Every variable is listed in `.env.example`; with Docker, pass it with `--env-file .env`.
 
 Each endpoint can also set the status, body, content type and delay it answers with, which is handy for testing how a provider handles slow or failing receivers.
+
+## Deploying on Railway
+
+`railway.json` builds the Docker image and checks `/healthz`.
+
+1. New service from this repo.
+2. Add a volume mounted at `/data`, and set `RAILWAY_RUN_UID=0` (Railway volumes are owned by root and the image runs as an unprivileged user).
+3. Set `HOOKYARD_TOKEN` to a long random value and `HOOKYARD_TRUST_PROXY=true`.
+4. Generate a domain and set `HOOKYARD_PUBLIC_URL` to it.
+
+For a public demo, set `HOOKYARD_DEMO=true`. The database is wiped and three sample endpoints (Stripe, GitHub, Shopify) are filled with signed deliveries on every start, the token defaults to `demo` and is filled in on the login page, forwarding and replay to other servers are refused, and the process restarts at 03:00 UTC to start fresh.
 
 ## How forwarding works
 

@@ -261,3 +261,32 @@ func waitFor(t *testing.T, cond func() bool) {
 	}
 	t.Fatal("condition not met in time")
 }
+
+func TestDemoModeRefusesOutboundRequests(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "h.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	srv := server.New(st)
+	srv.Token = token
+	srv.Demo = true
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	ep, _ := st.CreateEndpoint(context.Background(), "demo")
+	if code := api(t, ts, "POST", fmt.Sprintf("/api/endpoints/%d/destinations", ep.ID), map[string]any{"url": "https://example.com/hook"}, nil); code != http.StatusForbidden {
+		t.Fatalf("add destination in demo = %d", code)
+	}
+
+	resp, err := http.Get(ts.URL + "/api/public/info")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var info map[string]any
+	json.NewDecoder(resp.Body).Decode(&info)
+	resp.Body.Close()
+	if info["demo"] != true {
+		t.Fatalf("public info = %v", info)
+	}
+}

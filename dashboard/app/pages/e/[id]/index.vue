@@ -138,7 +138,7 @@ const signatureText: Record<string, string> = {
           </p>
         </div>
         <p class="kept">
-          Kept for {{ endpoint?.retentionDays ? `${endpoint.retentionDays} days` : 'ever' }}.
+          Kept for {{ endpoint?.retentionDays ? (endpoint.retentionDays === 1 ? '1 day' : `${endpoint.retentionDays} days`) : 'ever' }}.
           {{ endpoint?.requestCount }} {{ endpoint?.requestCount === 1 ? 'request' : 'requests' }} on this endpoint.
         </p>
       </section>
