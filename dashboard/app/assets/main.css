@@ -52,5 +52,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
   height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #fff;
   border-bottom: 1px solid var(--line); flex-wrap: wrap;
 }
-.brand { font-weight: 600; font-size: 16px; }
+.brand { font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
 .crumb-sep { color: #c8c8c2; }

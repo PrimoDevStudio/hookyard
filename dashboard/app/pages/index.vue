@@ -24,7 +24,7 @@ async function create() {
 <template>
   <div>
     <header class="topbar">
-      <span class="brand">hookyard</span>
+      <span class="brand"><img src="/favicon.svg" alt="" width="22" height="22">Hookyard</span>
     </header>
 
     <main class="wrap">

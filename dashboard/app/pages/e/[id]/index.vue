@@ -103,7 +103,7 @@ const signatureText: Record<string, string> = {
 <template>
   <div class="page">
     <header class="topbar">
-      <NuxtLink to="/" class="brand">hookyard</NuxtLink>
+      <NuxtLink to="/" class="brand"><img src="/favicon.svg" alt="" width="22" height="22">Hookyard</NuxtLink>
       <span class="crumb-sep">/</span>
       <span class="ep-name">{{ endpoint?.name }}</span>
       <span v-if="hookUrl" class="mono hook">{{ hookUrl }}</span>

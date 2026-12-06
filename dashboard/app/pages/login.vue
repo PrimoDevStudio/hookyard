@@ -18,7 +18,7 @@ async function submit() {
 <template>
   <main class="login">
     <form class="card box" @submit.prevent="submit">
-      <span class="brand">hookyard</span>
+      <span class="brand"><img src="/favicon.svg" alt="" width="22" height="22">Hookyard</span>
       <div class="field">
         <label for="token">API token</label>
         <input id="token" v-model="value" class="input mono" type="password" autocomplete="current-password" autofocus>

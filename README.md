@@ -1,4 +1,9 @@
-# Hookyard
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" alt="Hookyard" height="48">
+  </picture>
+</h1>
 
 A self-hosted webhook inbox. Catch webhooks on a stable URL, watch them arrive live, check their signatures, replay them, and forward them to your laptop or another server with retries.
 
