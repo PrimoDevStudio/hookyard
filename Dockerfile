@@ -16,7 +16,6 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}"
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /hookyard /hookyard
-VOLUME /data
 ENV HOOKYARD_DB=/data/hookyard.db
 EXPOSE 8080
 ENTRYPOINT ["/hookyard"]

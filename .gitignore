@@ -5,3 +5,5 @@
 /web/dist/*
 !/web/dist/.gitkeep
 .env
+
+/dashboard/dist
