@@ -140,7 +140,11 @@ func (s *Server) receive(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The reply body is user-written and shares an origin with the dashboard,
+	// so browsers get it sandboxed and are told not to guess its type.
 	w.Header().Set("Content-Type", ep.ResponseType)
+	w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(ep.ResponseCode)
 	io.WriteString(w, ep.ResponseBody)
 }
@@ -273,6 +277,14 @@ func (s *Server) updateEndpoint(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "invalid JSON")
 		return
 	}
+	if s.Demo && u.ResponseType != nil && !demoReplyType(*u.ResponseType) {
+		writeError(w, http.StatusForbidden, "The public demo only answers with plain text, JSON or XML.")
+		return
+	}
+	if s.Demo && u.ResponseBody != nil && len(*u.ResponseBody) > 2048 {
+		writeError(w, http.StatusForbidden, "The public demo keeps replies under 2 KB.")
+		return
+	}
 	updated, err := s.Store.UpdateEndpoint(r.Context(), ep.ID, u)
 	if err != nil {
 		writeError(w, 422, err.Error())
@@ -347,6 +359,15 @@ func (s *Server) curl(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	io.WriteString(w, Curl(req, target))
+}
+
+func demoReplyType(t string) bool {
+	mt, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(t)), ";")
+	switch strings.TrimSpace(mt) {
+	case "text/plain", "application/json", "application/xml", "text/xml":
+		return true
+	}
+	return false
 }
 
 const demoNoForwarding = "Sending requests to other servers is turned off in the public demo. Run hookyard listen to forward to your own machine."

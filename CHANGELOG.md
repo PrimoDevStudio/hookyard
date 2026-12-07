@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-07
+
+- Endpoint replies are sent with a sandbox Content-Security-Policy and `nosniff`, so a reply written as HTML can't run script against the dashboard's origin
+- The public demo only lets endpoints answer with plain text, JSON or XML, up to 2 KB
+
 ## 1.0.0 - 2026-12-06
 
 First release.

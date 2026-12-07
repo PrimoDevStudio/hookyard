@@ -279,6 +279,13 @@ func TestDemoModeRefusesOutboundRequests(t *testing.T) {
 		t.Fatalf("add destination in demo = %d", code)
 	}
 
+	if code := api(t, ts, "PATCH", fmt.Sprintf("/api/endpoints/%d", ep.ID), map[string]any{"responseType": "text/html"}, nil); code != http.StatusForbidden {
+		t.Fatalf("html reply in demo = %d", code)
+	}
+	if code := api(t, ts, "PATCH", fmt.Sprintf("/api/endpoints/%d", ep.ID), map[string]any{"responseType": "application/json; charset=utf-8", "responseBody": `{"ok":true}`}, nil); code != http.StatusOK {
+		t.Fatalf("json reply in demo = %d", code)
+	}
+
 	resp, err := http.Get(ts.URL + "/api/public/info")
 	if err != nil {
 		t.Fatal(err)
@@ -288,5 +295,22 @@ func TestDemoModeRefusesOutboundRequests(t *testing.T) {
 	resp.Body.Close()
 	if info["demo"] != true {
 		t.Fatalf("public info = %v", info)
+	}
+}
+
+func TestRepliesAreSandboxed(t *testing.T) {
+	ts, st := setup(t)
+	ep, _ := st.CreateEndpoint(context.Background(), "html")
+	api(t, ts, "PATCH", fmt.Sprintf("/api/endpoints/%d", ep.ID), map[string]any{"responseType": "text/html", "responseBody": "<script>alert(1)</script>"}, nil)
+	resp, err := http.Post(ts.URL+"/h/"+ep.Slug, "application/json", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if csp := resp.Header.Get("Content-Security-Policy"); !strings.HasPrefix(csp, "sandbox") {
+		t.Fatalf("csp = %q", csp)
+	}
+	if resp.Header.Get("X-Content-Type-Options") != "nosniff" {
+		t.Fatal("missing nosniff")
 	}
 }
